@@ -4,43 +4,48 @@ This guide assumes you have never run a data science project before. Follow it i
 
 ## 1. What are we doing? (the 5-year-old version)
 
-Imagine a doctor looks at a picture of a tiny lump and has to say "dangerous" or "not dangerous."
-We want to teach a computer to do the same thing.
+Imagine a doctor looks at a checkup sheet (age, blood pressure, cholesterol, smoking) and has to guess:
+"Will this person have heart trouble in the next 10 years?" We want to teach a computer to make that guess.
 
-1. We show the computer **lots of old pictures where we already know the answer** (this is the *training* part, like a kid studying flash cards).
-2. We keep some pictures **hidden** and test the computer on them later (this is the *test* part, like a surprise quiz, so it cannot cheat by memorizing).
-3. We **grade the quiz** to see how good the computer is.
+1. We show the computer **thousands of old checkup sheets where we already know what happened later** (this is *training*, like a kid studying flash cards).
+2. We keep some sheets **hidden** and quiz the computer on them afterwards (this is *testing*, a surprise quiz so it cannot cheat by memorizing).
+3. We **grade the quiz**.
 4. We try **two different kinds of computer students** and see which one does better.
 
 That is the whole project. Everything else is just the details.
 
 ## 2. The data we use
 
-The **Breast Cancer Wisconsin (Diagnostic)** dataset. It is real medical research data from the UCI
-Machine Learning Repository, and it comes inside scikit-learn, so there is nothing to download.
+The **Framingham Heart Study** dataset. Framingham is a town in Massachusetts where researchers have followed residents' health for decades.
+This is a well-known public extract of that study (published on Kaggle for a machine-learning competition).
 
-- **569 patients** (569 rows in the table).
-- For each patient, **30 numbers** measured from a biopsy image of cell nuclei (size, texture, smoothness, and so on).
-- A **label**: `malignant` (dangerous) or `benign` (not dangerous).
+- **4,240 patients** (4,240 rows in the table).
+- **15 facts about each patient** at the first checkup: sex, age, education level, whether they smoke and how much, blood pressure medication, prior stroke, hypertension, diabetes, cholesterol, blood pressure, BMI, heart rate, and blood glucose.
+- **One answer column**, `TenYearCHD`: did this patient develop coronary heart disease within 10 years? `1` means yes, `0` means no.
 
-Our computer's job: look at the 30 numbers and guess the label.
+Two things make this dataset realistic and good for learning:
+
+- **Messy gaps.** Some patients have blank values (for example 388 are missing a glucose reading). Real hospital data is like this, and we must handle it.
+- **Imbalance.** Only about **15 in 100** patients developed heart disease. The "yes" cases are rare. This changes how we grade the computer (see section 6).
 
 ## 3. Words you will see
 
 | Word | Simple meaning |
 |---|---|
-| **Feature** | One measurement about a patient (a column in the table). |
-| **Label / target** | The answer we want to guess (`malignant` or `benign`). |
+| **Feature** | One fact about a patient (a column in the table). |
+| **Label / target** | The answer we want to guess (`TenYearCHD`). |
 | **Training set** | The 80% of patients the computer studies. |
 | **Test set** | The 20% kept hidden for the surprise quiz. |
 | **Cleaning** | Fixing messy data: duplicates, blanks, odd symbols. |
+| **Imputation** | Filling a blank with a sensible guess (we use the typical value). |
 | **Encoding** | Turning words into numbers, because computers only do math. |
-| **Logistic Regression** | Student #1. Gives each measurement a weight and adds them up to make a guess. Simple and fast. |
+| **Class imbalance** | One answer is much rarer than the other (here, "yes" is about 15%). |
+| **Logistic Regression** | Student #1. Gives each fact a weight and adds them up to make a guess. Simple and fast. |
 | **Random Forest** | Student #2. 300 small decision trees that each vote, like asking 300 doctors and going with the majority. |
-| **Precision** | When the computer says "dangerous," how often is it right? High precision means few false alarms. |
-| **Recall** | Of all the truly dangerous cases, how many did the computer catch? High recall means few missed cases. In medicine, a missed case is usually the worse mistake, so recall matters a lot. |
+| **Precision** | When the computer says "will get heart disease," how often is it right? High precision means few false alarms. |
+| **Recall** | Of all the people who truly got heart disease, how many did the computer catch? High recall means few missed cases. In medicine, a missed case is usually the worse mistake. |
 | **F1** | One number that blends precision and recall. |
-| **ROC AUC** | How well the computer ranks dangerous cases above safe ones. 1.0 is perfect. 0.5 is a coin flip. |
+| **ROC AUC** | How well the computer ranks risky patients above safe ones. 1.0 is perfect, 0.5 is a coin flip. |
 
 ## 4. Set up your computer (one time)
 
@@ -93,29 +98,61 @@ You should now see `(.venv)` at the start of your line. Install the tools the pr
 pip install -r requirements.txt
 ```
 
-Run it:
+Download the dataset (one command, saves `data/raw/framingham.csv`):
 
 ```
-python train.py --builtin
+python scripts/download_data.py
 ```
 
-After a few seconds you will see a table with both models and their scores, and a new folder
-called `reports/` appears with `results.md`, `results.json`, `roc_curves.png`, and
-`confusion_matrices.png`. Open the two pictures.
+If that download is blocked on your network, get the same file by hand: open
+https://github.com/GauravPadawe/Framingham-Heart-Study, click `framingham.csv`, click the download button,
+and put the file in `data/raw/`.
 
-## 6. How to read your results
+Run the experiment:
 
-- **ROC curves picture:** a curve hugging the top-left corner is good. Both models should look close to that.
-- **Confusion matrices picture:** a 2 by 2 grid. The big numbers on the diagonal are correct guesses. The off-diagonal numbers are mistakes. The bottom-left box is **missed dangerous cases**, which is the mistake we care about most.
-- **The table:** compare the two models. Which has higher recall? Which has higher precision? Is the gap big or tiny? With a test set this small (114 patients), tiny gaps may just be luck, and the 5-fold cross-validation column helps you judge that.
+```
+python train.py --data data/raw/framingham.csv --target TenYearCHD
+```
+
+After a few seconds you will see the cleaning summary and a table with both models. A new folder called
+`reports/` appears with `results.md`, `results.json`, `roc_curves.png`, and `confusion_matrices.png`. Open the two pictures.
+
+Now run it a second time with one setting changed, and compare:
+
+```
+python train.py --data data/raw/framingham.csv --target TenYearCHD --class-weight none --out reports_unweighted
+```
+
+## 6. How to read your results (the important part)
+
+**Why accuracy would fool us.** About 85 in 100 patients do *not* develop heart disease. A lazy computer that
+always answers "no" would be right 85% of the time and catch **zero** sick patients. That is why we do not use
+plain accuracy. We use recall, precision, F1, and ROC AUC instead.
+
+**What `--class-weight` does.** By default we run with `balanced`, which tells the computer "the rare 'yes'
+cases matter more, pay extra attention to them." With `none`, the computer plays it safe and mostly says "no."
+Compare your two runs and look at the **Recall** column. You should see recall jump when the weighting is on,
+and precision fall. That trade-off (catching more real cases but raising more false alarms) is the main finding of the project.
+
+**Reading the numbers.** Expect modest scores. Predicting heart disease from a single checkup is hard, and a
+ROC AUC around 0.7 is typical for this dataset. That is fine and honest. Do not be alarmed, and do not
+"fix" it by tricks that leak the answer into the training data.
+
+**Reading the pictures.**
+- *ROC curves:* the higher a curve bows above the dashed diagonal line, the better. Both models should sit modestly above it.
+- *Confusion matrices:* a 2 by 2 grid. Correct guesses are on the diagonal. The bottom-left box is **missed heart-disease cases**, which is the mistake we care about most.
+
+**The 5-fold column** repeats the training on 5 different slices of the training data. If the scores barely change
+between slices (small ± number), the result is stable and not just luck.
 
 ## 7. What each file does
 
 | File | Job |
 |---|---|
+| `scripts/download_data.py` | Downloads the dataset into `data/raw/`. |
 | `train.py` | The main script you run. Splits data, trains both models, grades them, saves reports. |
-| `src/data.py` | Loads the data and cleans it. Reports how many rows it changed. |
-| `src/pipeline.py` | Turns words into numbers, fills blanks, scales numbers, and defines the two models. |
+| `src/data.py` | Loads and cleans the data. Reports how many rows it changed and which columns have blanks. |
+| `src/pipeline.py` | Fills blanks, scales numbers, encodes words, and defines the two models. |
 | `src/evaluate.py` | Calculates precision, recall, F1, ROC AUC, and draws the pictures. |
 | `tests/test_smoke.py` | Small checks that the code still works. Run with `python -m pytest`. |
 
@@ -134,31 +171,34 @@ git push -u origin main
 ```
 
 A browser window may open asking you to sign in to GitHub. Do that, and your code uploads.
-Your 7 commits (the step-by-step history) will show on the repository page.
+Your step-by-step commit history will show on the repository page.
 
-Before pushing, run `python train.py --builtin` once and commit the results so people can see them:
+Before pushing, commit your results so people can see them:
 
 ```
 git add reports
-git commit -m "Add results from the built-in dataset"
+git commit -m "Add results on the Framingham dataset"
 ```
+
+(The raw CSV is deliberately not committed. The README tells people how to download it.)
 
 ## 9. Make it truly yours
 
-Do at least two of these. They turn a tutorial into your own project, and give you real things to say in an interview.
+Do at least two of these. They turn a tutorial into your own project and give you real things to say in an interview.
 
-1. Write your findings in the README: which model won, by how much, and why recall matters more than precision here.
+1. Write your findings in the README: which model won, by how much, what the class-weight trade-off showed, and which mistake matters more in healthcare and why.
 2. Change one thing and see what happens. For example, change `n_estimators=300` to `50` in `src/pipeline.py` and rerun. Write down what changed.
 3. Add a third model (for example `GradientBoostingClassifier` from scikit-learn) in `make_models`.
-4. Find a second, bigger healthcare dataset (UCI or Kaggle), download the CSV into `data/raw/`, and run it with `python train.py --data data/raw/yourfile.csv --target label_column`.
+4. Look at which features matter most (Logistic Regression coefficients or Random Forest `feature_importances_`) and write two sentences on whether the top ones make medical sense (age, blood pressure, and cholesterol usually rank high).
 
 ## 10. What you can honestly say on your resume afterwards
 
 After you have run it and understand it, this is true: "Compared Logistic Regression and Random Forest
-classifiers on the 569-record Breast Cancer Wisconsin dataset, scoring them on precision, recall, F1,
-and ROC AUC after cleaning data, encoding features, and splitting train/test sets."
+classifiers on the 4,240-record Framingham Heart Study dataset, scoring them on precision, recall, F1, and
+ROC AUC after cleaning data, imputing missing values, encoding features, and splitting train/test sets."
 
-Use the number of records and the scores that **your** run prints. Be ready to explain every word in that sentence.
+Use the record count and scores that **your** run prints. Be ready to explain every word in that sentence,
+especially why accuracy alone would be misleading on this dataset.
 
 ## If you get stuck
 

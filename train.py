@@ -1,7 +1,7 @@
 """Train and compare Logistic Regression and Random Forest.
 
 Usage:
-  python train.py --builtin
+  python scripts/download_data.py
   python train.py --data data/raw/your_file.csv --target outcome_column [--drop id_column]
 """
 import argparse
@@ -16,20 +16,16 @@ from src import data, evaluate, pipeline
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("--data", help="path to CSV")
-    p.add_argument("--target", help="name of the label column")
+    p.add_argument("--data", required=True, help="path to CSV")
+    p.add_argument("--target", required=True, help="name of the label column")
     p.add_argument("--drop", nargs="*", default=[], help="columns to drop (IDs, leakage)")
-    p.add_argument("--builtin", action="store_true", help="use the Breast Cancer Wisconsin dataset bundled with scikit-learn")
+    p.add_argument("--class-weight", choices=["balanced", "none"], default="balanced",
+                   help="balanced = rare positive cases count more in training (default)")
     p.add_argument("--out", default="reports")
     p.add_argument("--seed", type=int, default=42)
     a = p.parse_args()
 
-    if a.builtin:
-        df, target = data.load_builtin(), "diagnosis"
-    elif a.data and a.target:
-        df, target = data.load_csv(a.data), a.target
-    else:
-        p.error("provide --builtin, or both --data and --target")
+    df, target = data.load_csv(a.data), a.target
 
     df, report = data.clean(df, target, a.drop)
     target = data.normalize_name(target)
@@ -45,7 +41,7 @@ def main():
 
     results, fitted = {}, {}
     cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=a.seed)
-    for name, model in pipeline.make_models(a.seed).items():
+    for name, model in pipeline.make_models(a.seed, None if a.class_weight == "none" else "balanced").items():
         pipe = pipeline.build_pipeline(model, X_train)
         cv_auc = cross_val_score(pipe, X_train, y_train, cv=cv, scoring="roc_auc")
         pipe.fit(X_train, y_train)
@@ -59,8 +55,10 @@ def main():
     out = Path(a.out)
     out.mkdir(exist_ok=True)
     summary = {
-        "dataset": "Breast Cancer Wisconsin (Diagnostic), UCI" if a.builtin else a.data,
+        "dataset": a.data,
+        "class_weight": a.class_weight,
         "positive_class": str(encoder.classes_[1]),
+        "positive_rate": round(float(y.mean()), 4),
         "cleaning": report,
         "train_rows": int(len(X_train)),
         "test_rows": int(len(X_test)),

@@ -24,10 +24,12 @@ def build_preprocessor(X) -> ColumnTransformer:
     ])
 
 
-def make_models(seed: int = 42) -> dict:
+def make_models(seed: int = 42, class_weight=None) -> dict:
+    """class_weight="balanced" makes rare positive cases count more during training."""
     return {
-        "Logistic Regression": LogisticRegression(max_iter=1000, random_state=seed),
-        "Random Forest": RandomForestClassifier(n_estimators=300, random_state=seed, n_jobs=-1),
+        "Logistic Regression": LogisticRegression(max_iter=1000, random_state=seed, class_weight=class_weight),
+        "Random Forest": RandomForestClassifier(n_estimators=300, random_state=seed, n_jobs=-1,
+                                                class_weight=class_weight),
     }
 
 
