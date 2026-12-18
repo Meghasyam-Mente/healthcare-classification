@@ -2,7 +2,9 @@
 
 Usage:
   python scripts/download_data.py
-  python train.py --data data/raw/your_file.csv --target outcome_column [--drop id_column]
+  python train.py --data data/raw/framingham.csv --target TenYearCHD
+  python train.py --data data/raw/framingham.csv --target TenYearCHD --class-weight none --out reports_unweighted
+  (any binary-label CSV works: --data your.csv --target label_column [--drop id_column])
 """
 import argparse
 import json
