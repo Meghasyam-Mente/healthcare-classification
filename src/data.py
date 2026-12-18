@@ -7,10 +7,16 @@ def normalize_name(name: str) -> str:
     return str(name).strip().replace(" ", "_")
 
 
-def load_demo() -> pd.DataFrame:
-    """Small built-in dataset used only to check that the pipeline runs."""
+def load_builtin() -> pd.DataFrame:
+    """Breast Cancer Wisconsin (Diagnostic) dataset, bundled with scikit-learn.
+
+    569 patients, 30 measurements of cell nuclei from a biopsy image, and a label.
+    Source: UCI Machine Learning Repository. No download needed.
+    The label is written as text so "malignant" is the class we try to catch.
+    """
     frame = load_breast_cancer(as_frame=True).frame.copy()
-    return frame
+    frame["diagnosis"] = frame["target"].map({0: "malignant", 1: "benign"})
+    return frame.drop(columns=["target"])
 
 
 def load_csv(path: str) -> pd.DataFrame:

@@ -4,16 +4,18 @@ An end-to-end supervised learning workflow on a healthcare dataset: data cleanin
 feature encoding, train/test splitting, and model evaluation. Compares Logistic
 Regression and Random Forest on precision, recall, F1, and ROC AUC.
 
+New to this? Read `GETTING_STARTED.md` first.
+
 ## Run it
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 
-# 1. Check the pipeline works (tiny built-in dataset, not for reporting)
-python train.py --demo
+# 1. Run on the built-in Breast Cancer Wisconsin dataset (569 patients, no download)
+python train.py --builtin
 
-# 2. Run on your real dataset
+# 2. Or run on your own dataset
 python train.py --data data/raw/your_file.csv --target outcome_column --drop patient_id
 ```
 
