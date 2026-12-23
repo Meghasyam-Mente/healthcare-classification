@@ -39,9 +39,25 @@ Outputs go to `reports/`: `results.json` (metrics and a cleaning report), `resul
 
 ## Results
 
-Add your table from `reports/results.md` here, for both the balanced and unweighted runs.
+Test set: 848 patients (20% hold-out). Positive class: developed heart disease within 10 years.
+
+**With class weights (default)**
+
+| Model | Precision | Recall | F1 | ROC AUC | CV ROC AUC (5-fold) |
+|---|---|---|---|---|---|
+| Logistic Regression | 0.2541 | 0.5969 | 0.3565 | 0.7005 | 0.7311 ± 0.0303 |
+| Random Forest | 0.375 | 0.0233 | 0.0438 | 0.642 | 0.7097 ± 0.0308 |
+
+**Without class weights** (`--class-weight none`)
+
+| Model | Precision | Recall | F1 | ROC AUC | CV ROC AUC (5-fold) |
+|---|---|---|---|---|---|
+| Logistic Regression | 0.4118 | 0.0543 | 0.0959 | 0.7022 | 0.7312 ± 0.0302 |
+| Random Forest | 0.3636 | 0.031 | 0.0571 | 0.6414 | 0.7157 ± 0.035 |
+
+![ROC curves](reports/roc_curves.png)
+![Confusion matrices](reports/confusion_matrices.png)
 
 ## Findings
 
-Write 3 to 4 sentences: which model won, by how much, what class weighting did to recall and
-precision, and what each kind of error costs in a healthcare setting.
+Logistic Regression was the better model (test ROC AUC 0.70 vs 0.64 for Random Forest, and 5-fold CV ROC AUC 0.73 vs 0.71). Only about 15% of patients developed heart disease, so at the default cutoff both models mostly predicted "no." Class weighting raised Logistic Regression's recall from 5.4% to 59.7%, and precision fell from 41.2% to 25.4%. Random Forest stayed below 3% recall in both runs. ROC AUC did not change, because weighting moves the cutoff and not the ranking. For screening, a missed case costs more than an extra checkup, so I would use the weighted Logistic Regression.

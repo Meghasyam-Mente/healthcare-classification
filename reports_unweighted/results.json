@@ -1,0 +1,41 @@
+{
+  "dataset": "data/raw/framingham.csv",
+  "class_weight": "none",
+  "positive_class": "1",
+  "positive_rate": 0.1519,
+  "cleaning": {
+    "rows_raw": 4240,
+    "duplicates_removed": 0,
+    "missing_target_removed": 0,
+    "rows_clean": 4240,
+    "missing_values_by_column": {
+      "education": 105,
+      "cigsPerDay": 29,
+      "BPMeds": 53,
+      "totChol": 50,
+      "BMI": 19,
+      "heartRate": 1,
+      "glucose": 388
+    }
+  },
+  "train_rows": 3392,
+  "test_rows": 848,
+  "models": {
+    "Logistic Regression": {
+      "precision": 0.4118,
+      "recall": 0.0543,
+      "f1": 0.0959,
+      "roc_auc": 0.7022,
+      "cv_roc_auc_mean": 0.7312,
+      "cv_roc_auc_std": 0.0302
+    },
+    "Random Forest": {
+      "precision": 0.3636,
+      "recall": 0.031,
+      "f1": 0.0571,
+      "roc_auc": 0.6414,
+      "cv_roc_auc_mean": 0.7157,
+      "cv_roc_auc_std": 0.035
+    }
+  }
+}
