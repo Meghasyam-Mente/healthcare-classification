@@ -154,9 +154,16 @@ between slices (small ± number), the result is stable and not just luck.
 | `src/data.py` | Loads and cleans the data. Reports how many rows it changed and which columns have blanks. |
 | `src/pipeline.py` | Fills blanks, scales numbers, encodes words, and defines the two models. |
 | `src/evaluate.py` | Calculates precision, recall, F1, ROC AUC, and draws the pictures. |
+| `scripts/export_for_bi.py` | Makes the CSV files that Power BI and Tableau load (in `bi/`). |
+| `BI_DASHBOARDS.md` | Step-by-step dashboard instructions for both tools. |
 | `tests/test_smoke.py` | Small checks that the code still works. Run with `python -m pytest`. |
 
-## 8. Put it on GitHub
+## 8. Build the dashboards (Power BI and Tableau)
+
+After the model runs, turn the results into two dashboards. Run `python scripts/export_for_bi.py`, then follow
+`BI_DASHBOARDS.md`. Power BI Desktop is free but Windows-only; Tableau Public is free on Windows and Mac.
+
+## 9. Put it on GitHub
 
 GitHub is a website that stores your code publicly, so recruiters can see it.
 
@@ -182,7 +189,7 @@ git commit -m "Add results on the Framingham dataset"
 
 (The raw CSV is deliberately not committed. The README tells people how to download it.)
 
-## 9. Make it truly yours
+## 10. Make it truly yours
 
 Do at least two of these. They turn a tutorial into your own project and give you real things to say in an interview.
 
@@ -191,11 +198,15 @@ Do at least two of these. They turn a tutorial into your own project and give yo
 3. Add a third model (for example `GradientBoostingClassifier` from scikit-learn) in `make_models`.
 4. Look at which features matter most (Logistic Regression coefficients or Random Forest `feature_importances_`) and write two sentences on whether the top ones make medical sense (age, blood pressure, and cholesterol usually rank high).
 
-## 10. What you can honestly say on your resume afterwards
+## 11. What you can honestly say on your resume afterwards
 
 After you have run it and understand it, this is true: "Compared Logistic Regression and Random Forest
 classifiers on the 4,240-record Framingham Heart Study dataset, scoring them on precision, recall, F1, and
 ROC AUC after cleaning data, imputing missing values, encoding features, and splitting train/test sets."
+
+If you also build the Power BI and Tableau dashboards, you can add: "Built interactive Power BI and Tableau
+dashboards on the cleaned data and model predictions, showing 10-year heart disease rate by age, blood pressure,
+cholesterol, and smoking status." Say that only after you have built them.
 
 Use the record count and scores that **your** run prints. Be ready to explain every word in that sentence,
 especially why accuracy alone would be misleading on this dataset.

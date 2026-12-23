@@ -21,3 +21,14 @@ def test_pipeline_handles_missing_values_and_text_columns():
     for model in pipeline.make_models(class_weight="balanced").values():
         pipe = pipeline.build_pipeline(model, df).fit(df, y)
         assert pipe.score(df, y) > 0.7
+
+
+def test_bi_friendly_columns():
+    from src import bi
+    df = pd.DataFrame({"male": [1, 0], "currentSmoker": [1, 0], "diabetes": [0, 1], "education": [1, np.nan],
+                       "age": [35, 62], "totChol": [180, np.nan], "BMI": [22.0, 31.0],
+                       "sysBP": [118, 150], "diaBP": [75, 95], "TenYearCHD": [0, 1]})
+    out = bi.add_friendly_columns(df)
+    assert list(out["age_band"]) == ["Under 40", "60+"]
+    assert list(out["bp_category"]) == ["Normal", "Stage 2"]
+    assert out.loc[1, "cholesterol_band"] == "Unknown"

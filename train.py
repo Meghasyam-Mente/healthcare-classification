@@ -74,6 +74,14 @@ def main():
                      f"{r['cv_roc_auc_mean']} ± {r['cv_roc_auc_std']} |")
     (out / "results.md").write_text("\n".join(lines) + "\n")
 
+    pred_table = X_test.copy()
+    pred_table.insert(0, "actual", y_test)
+    for name, pipe in fitted.items():
+        key = name.lower().replace(" ", "_")
+        pred_table[f"risk_{key}"] = pipe.predict_proba(X_test)[:, 1].round(4)
+        pred_table[f"predicted_{key}"] = pipe.predict(X_test)
+    pred_table.to_csv(out / "test_predictions.csv", index=False)
+
     evaluate.plot_roc(fitted, X_test, y_test, str(out / "roc_curves.png"))
     evaluate.plot_confusion(fitted, X_test, y_test, str(out / "confusion_matrices.png"))
 
