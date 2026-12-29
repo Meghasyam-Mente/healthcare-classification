@@ -5,3 +5,5 @@ data/raw/*
 !data/raw/README.md
 reports_demo_check/
 bi/*.csv
+GETTING_STARTED_RAG.md
+
