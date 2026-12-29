@@ -5,8 +5,6 @@ imputation, feature encoding, train/test splitting, and model evaluation. Compar
 Regression and Random Forest on precision, recall, F1, and ROC AUC, with attention to class
 imbalance (about 15% of patients are positive).
 
-New to this? Read `GETTING\_STARTED.md` first.
-
 ## Data
 
 Framingham Heart Study extract (NHLBI), 4,240 patients and 15 clinical features, as published on

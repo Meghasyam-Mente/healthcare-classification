@@ -5,7 +5,7 @@ Tableau. Dashboards answer "what does the data show?" for people who will never 
 
 ## Step 0: Make the data files
 
-After you have run `train.py` (see GETTING_STARTED.md), run:
+After you have run train.py, run:
 
 ```
 python scripts/export_for_bi.py
